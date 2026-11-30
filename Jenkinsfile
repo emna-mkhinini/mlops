@@ -9,7 +9,8 @@ disableConcurrentBuilds() // jamais deux builds simultanés par branche
 stages {
 stage('Installer') {
 steps {
-// on appelle directement les
+// créer le venv (pas de "activate" : on appelle directement les programmes de venv/bin)
+sh 'python3 -m venv venv'
 sh 'venv/bin/pip install -r requirements.txt -r requirements-dev.txt'
 }
 }
@@ -48,8 +49,7 @@ passwordVariable: 'GH_TOKEN')]) {
 sh '''
 
 echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z)/churn-api:jenkins-
-$BUILD_NUMBER
+IMAGE=ghcr.io/$(echo "$GH_USER" | tr A-Z a-z)/churn-api:jenkins-$BUILD_NUMBER
 docker tag churn-api:$BUILD_NUMBER $IMAGE
 
 docker push $IMAGE
